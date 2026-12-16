@@ -1,0 +1,36 @@
+from src.controller.agent_controller import AgentController
+from src.registry.common_registry import (
+    agent_utils,
+    general_utils,
+    pg_vector_utils,
+    queue_config,
+    storage_config,
+    vector_search_utils,
+)
+from src.registry.file_registy import file_utils
+from src.registry.user_conversation_registry import user_conversation_utils
+from src.services.agent_service import AgentService
+from src.services.conversation_service import ConversationService
+from src.services.embedding_service import EmbeddingService
+
+conversation_service = ConversationService(
+    user_conversation_utils=user_conversation_utils,
+    general_utils=general_utils,
+    queue_config=queue_config,
+)
+
+embedding_service = EmbeddingService(
+    vector_search_utils=vector_search_utils,
+    file_utils=file_utils,
+    pg_vector_utils=pg_vector_utils,
+)
+
+agent_service = AgentService(ai_factory=agent_utils)
+
+agent_controller = AgentController(
+    agent_service=agent_service,
+    conversation_service=conversation_service,
+    embedding_service=embedding_service,
+    ai_factory=agent_utils,
+    storage_config=storage_config,
+)
