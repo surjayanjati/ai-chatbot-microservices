@@ -8,10 +8,12 @@ from src.utils.embedding_client_utils import EmbeddingGrpcClient
 from src.config.pinecone_config import PineconeConfig
 from src.config.pg_vector_config import PgVectorConfig
 from src.config.queue_config import QueueConfig
+from src.config.redis_config import RedisConfig
 from src.config.storage_config import StorageClass
 from src.utils.skills_utils import SkillsUtils
 from src.utils.pg_vector_utils import PGVectorUtils
 from src.utils.vector_utils import VectorSearchUtils
+from src.config.redis_config import RedisConfig
 agent_utils = AiFactory()
 
 memory_saver = MemorySaver()
@@ -31,6 +33,8 @@ pg_vector_config = PgVectorConfig()
 
 queue_config = QueueConfig()
 
+redis_config = RedisConfig()
+
 storage_config = StorageClass()
 
 skills_utils = SkillsUtils()
@@ -38,3 +42,5 @@ skills_utils = SkillsUtils()
 pg_vector_utils = PGVectorUtils(pg_vector_config)
 
 vector_search_utils = VectorSearchUtils(embedding_utils, pinecone_config)
+
+redis_config=RedisConfig()

@@ -1,3 +1,4 @@
+import asyncio
 from fastapi import FastAPI
 import os
 from dotenv import load_dotenv
@@ -6,7 +7,7 @@ from mcp.client.sse import sse_client
 from src.routes.agent_route import agent_route
 from contextlib import asynccontextmanager, AsyncExitStack
 from langchain_mcp_adapters.tools import load_mcp_tools
-from src.registry.common_registry import agent_utils,memory_saver, mongo_config,embedding_utils, pinecone_config, pg_vector_config, skills_utils
+from src.registry.common_registry import agent_utils,memory_saver, mongo_config,embedding_utils, pinecone_config, pg_vector_config, skills_utils, redis_config
 from src.models.user_conversation_model import UserConversationModel
 from src.models.message_model import Message
 from src.models.user_conversation_model import UserConversationModel
@@ -23,26 +24,28 @@ async def lifespan(app: FastAPI):
     stack = AsyncExitStack()
     mcp_tools = []
 
-    try:
-        await mongo_config.init([UserConversationModel]);
-        print('Mongodb connection successfull')
-    except Exception as e:
-        
-        raise Exception('Mongodb conecction failse')
-    
-    # initializing the grpc service ---------------------/
-    try:
-        await embedding_utils.init();
-        print('grpc client setup successfull')
-    except Exception as e:
-        print(f'Error hass happened in establishing connection with grpc')
-
-    # initializing Pinecone -----------------------------/
-    try:
-        await pinecone_config.init()
+    results = await asyncio.gather(
+        mongo_config.init([UserConversationModel]),
+        embedding_utils.init(),
+        pinecone_config.init(),
+        redis_config.init(),
+        return_exceptions=True,
+    )
+    if isinstance(results[0], Exception):
+        raise Exception(f"Mongodb connection failed: {results[0]}")
+    print("Mongodb connection successfull")
+    if isinstance(results[1], Exception):
+        print(f"Error in establishing connection with grpc: {results[1]}")
+    else:
+        print("grpc client setup successfull")
+    if isinstance(results[2], Exception):
+        print(f"Warning: could not initialize Pinecone: {results[2]}")
+    else:
         print("Pinecone initialized successfully!")
-    except Exception as e:
-        print(f"Warning: could not initialize Pinecone: {e}")
+    if isinstance(results[3], Exception):
+        print(f"Warning: could not initialize Redis: {results[3]}")
+    else:
+        print("Redis initialized successfully!")
 
     try:
         mcp_headers = {"Authorization": f"Bearer {mcp_api_key}"} if mcp_api_key else None
@@ -56,7 +59,7 @@ async def lifespan(app: FastAPI):
         print(f"Loaded {len(mcp_tools)} tools from MCP server")
     except Exception as e:
         print(f"Warning: could not connect to MCP server at {mcp_url}: {e}")
-        print("Make sure mcp_server/server.py is running on port 8001. Starting agent without MCP tools.")
+
         app.state.mcp_client = None
 
     checkpointer = None
@@ -84,6 +87,7 @@ async def lifespan(app: FastAPI):
         await mongo_config.close();
         get_client().flush()
         await embedding_utils.close()
+        await redis_config.close()
     print("after server done")
 
 app = FastAPI(
