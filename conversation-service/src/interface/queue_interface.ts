@@ -6,6 +6,7 @@ export interface IQueueMessagePayload {
     senderType: SenderType;
     content: string;
     attachments?: string[];
+    data?: Record<string, unknown> | null;
     conversationName?: string;
     metadata?: Record<string, unknown>;
     timestamp?: string;

@@ -7,6 +7,7 @@ class QueueMessagePayload(TypedDict):
     senderType: Literal["user", "ai"]
     content: str
     attachments: NotRequired[list[str]]
+    data: NotRequired[dict[str, Any] | None]
     conversationName: NotRequired[str]
     metadata: NotRequired[dict[str, Any]]
     timestamp: NotRequired[str]

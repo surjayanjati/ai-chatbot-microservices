@@ -11,6 +11,7 @@ export interface IMessage extends Document {
     senderType: SenderType;
     content: string;
     attachments: string[];
+    data?: Record<string, unknown> | null;
     metadata?: Record<string, unknown>;
     createdAt: Date;
     updatedAt: Date;
@@ -32,6 +33,7 @@ const messageSchema = new Schema<IMessage>(
         },
         content: { type: String, required: true },
         attachments: { type: [String], default: [] },
+        data: { type: Schema.Types.Mixed, default: null },
         metadata: { type: Schema.Types.Mixed, default: {} },
     },
     { timestamps: true },

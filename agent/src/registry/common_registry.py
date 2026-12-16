@@ -9,6 +9,7 @@ from src.config.pinecone_config import PineconeConfig
 from src.config.pg_vector_config import PgVectorConfig
 from src.config.queue_config import QueueConfig
 from src.config.storage_config import StorageClass
+from src.utils.skills_utils import SkillsUtils
 from src.utils.pg_vector_utils import PGVectorUtils
 from src.utils.vector_utils import VectorSearchUtils
 agent_utils = AiFactory()
@@ -31,6 +32,8 @@ pg_vector_config = PgVectorConfig()
 queue_config = QueueConfig()
 
 storage_config = StorageClass()
+
+skills_utils = SkillsUtils()
 
 pg_vector_utils = PGVectorUtils(pg_vector_config)
 

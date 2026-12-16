@@ -182,6 +182,7 @@ class AgentController:
                 conversation_name=final_title,
                 user_timestamp=user_timestamp,
                 attachments=[file_url] if file_url else None,
+                ai_data=final_content.get("data"),
             )
             return {
                 "success": True,

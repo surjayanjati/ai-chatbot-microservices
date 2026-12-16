@@ -36,6 +36,7 @@ export class ConversationService implements IConversationService {
             senderType: payload.senderType,
             content: payload.content,
             attachments: payload.attachments || [],
+            data: payload.data ?? null,
             metadata: {
                 ...(payload.metadata || {}),
                 timestamp: msgTime.toISOString(),

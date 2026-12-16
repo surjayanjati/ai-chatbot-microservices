@@ -59,6 +59,7 @@ class ConversationService:
         conversation_name: str,
         timestamp: str,
         attachments: list[str] | None = None,
+        data: dict | None = None,
     ) -> QueueMessagePayload:
         payload: QueueMessagePayload = {
             "conversationId": conversation_id,
@@ -70,6 +71,8 @@ class ConversationService:
         }
         if attachments:
             payload["attachments"] = attachments
+        if data is not None:
+            payload["data"] = data
         return payload
 
     async def push_conversation_turn(
@@ -81,6 +84,7 @@ class ConversationService:
         conversation_name: str,
         user_timestamp: str,
         attachments: list[str] | None = None,
+        ai_data: dict | None = None,
     ) -> QueueMessagePayload:
         user_payload = self.build_queue_payload(
             conversation_id=conversation_id,
@@ -98,6 +102,7 @@ class ConversationService:
             content=ai_answer,
             conversation_name=conversation_name,
             timestamp=datetime.now(timezone.utc).isoformat(),
+            data=ai_data,
         )
         await asyncio.gather(
             self.push_to_queue(user_payload),

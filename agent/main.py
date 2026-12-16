@@ -6,7 +6,7 @@ from mcp.client.sse import sse_client
 from src.routes.agent_route import agent_route
 from contextlib import asynccontextmanager, AsyncExitStack
 from langchain_mcp_adapters.tools import load_mcp_tools
-from src.registry.common_registry import agent_utils,memory_saver, mongo_config,embedding_utils, pinecone_config, pg_vector_config
+from src.registry.common_registry import agent_utils,memory_saver, mongo_config,embedding_utils, pinecone_config, pg_vector_config, skills_utils
 from src.models.user_conversation_model import UserConversationModel
 from src.models.message_model import Message
 from src.models.user_conversation_model import UserConversationModel
@@ -69,7 +69,9 @@ async def lifespan(app: FastAPI):
         print(f"Warning: could not initialize Postgres checkpointer: {e}")
 
     agent_utils.set_strategy("gemini")
-    app.state.agent = agent_utils.create_agent(mcp_tools, checkpointer=checkpointer)
+    app.state.agent = agent_utils.create_agent(
+        [*mcp_tools, skills_utils.get_tool()], checkpointer=checkpointer
+    )
     port = os.getenv("PORT", "8000")
     print("Agent compiled and ready!")
     print(f"Swagger Docs available at http://127.0.0.1:{port}/docs")

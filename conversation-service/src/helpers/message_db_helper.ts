@@ -8,6 +8,7 @@ export interface CreateMessageInput {
     senderType: SenderType;
     content: string;
     attachments?: string[];
+    data?: Record<string, unknown> | null;
     metadata?: Record<string, unknown>;
 }
 

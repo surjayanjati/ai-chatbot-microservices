@@ -44,3 +44,23 @@ def register_user_tools(mcp: MCPServer):
         Use this tool whenever the user asks about their own information, past uploads, or personalized data, and use the returned chunks as reference to answer.
         """
         return await embedding_tools.search_documents(query, user_id, limit)
+
+    @mcp.tool()
+    async def get_latest_target(user_id: str) -> dict:
+        """Fetch the latest nutrition and fitness target for a user by user_id."""
+        from src.helpers.target_db_helper import target_db_helper
+
+        latest = await target_db_helper.get_latest_target(user_id)
+        if not latest:
+            return {"found": False, "message": f"No targets found for user_id={user_id}"}
+        return {"found": True, "user_id": user_id, "target": latest}
+
+    @mcp.tool()
+    async def get_user_physical_details(user_id: str) -> dict:
+        """Fetch the user's physical details (height, weight, age, sex, birthDate) by user_id."""
+        from src.models.user_details_model import UserDetailsModel
+
+        doc = await UserDetailsModel.find_one(UserDetailsModel.userId == str(user_id))
+        if not doc:
+            return {"found": False, "message": f"No physical details found for user_id={user_id}"}
+        return {"found": True, "user_id": user_id, "details": doc.model_dump(mode="json")}

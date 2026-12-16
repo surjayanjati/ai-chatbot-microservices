@@ -1,4 +1,5 @@
 from pydantic import BaseModel, Field
+import json
 import os
 from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI
@@ -10,6 +11,10 @@ class AgentResponse(BaseModel):
     answer:str=Field(...,description="The final asnwer to the user's prompt")
     conversation_name:str=Field(...,description="A short 3-5 word title summarizing this conversation")
     importance:int=Field(...,description="This is importance of user statement the number range is among 0 to 10")
+    data: str | None = Field(
+        default=None,
+        description="Optional valid JSON string payload when a skill requests a specific JSON structure. Output the complete JSON string with no truncation.",
+    )
 class GoogleAi:
     __instance = None
 
@@ -48,7 +53,11 @@ class AiFactory:
         return cls.__instance
 
     def load_system_prompt(self) -> str:
-        return self.system_prompt_path.read_text(encoding="utf-8").strip()
+        from src.utils.skills_utils import SkillsUtils
+
+        base_prompt = self.system_prompt_path.read_text(encoding="utf-8").strip()
+        skills_index = SkillsUtils().get_skills_index()
+        return f"{base_prompt}\n\n{skills_index}"
 
     def llm_factory(self, llm_type: str):
         llm_map = {
@@ -92,10 +101,20 @@ class AiFactory:
         """Extract structured answer and conversation_name from a LangGraph agent response."""
         structured = response.get("structured_response")
         if structured is not None:
-            if isinstance(structured, BaseModel):
-                return structured.model_dump()
-            if isinstance(structured, dict):
-                return structured
+            dumped = (
+                structured.model_dump()
+                if isinstance(structured, BaseModel)
+                else structured
+                if isinstance(structured, dict)
+                else None
+            )
+            if dumped is not None:
+                if isinstance(dumped.get("data"), str):
+                    try:
+                        dumped["data"] = json.loads(dumped["data"])
+                    except json.JSONDecodeError:
+                        pass
+                return dumped
 
         last_message = response["messages"][-1]
         if isinstance(last_message.content, list):

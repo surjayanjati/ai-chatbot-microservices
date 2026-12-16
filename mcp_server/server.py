@@ -14,6 +14,7 @@ from src.models.user_model import UserModel
 from src.models.user_conversation_model import UserConversationModel
 from src.models.message_model import Message
 from src.models.user_target_model import UserTargetsModel
+from src.models.user_details_model import UserDetailsModel
 from register_tools import register_user_tools
 import asyncio
 
@@ -50,7 +51,7 @@ async def lifespan(app: Starlette):
 
     await asyncio.gather(
      embedding_grpc_config.init()  ,
-     mongo_config.init([UserModel, UserConversationModel, Message, UserTargetsModel]),
+     mongo_config.init([UserModel, UserConversationModel, Message, UserTargetsModel, UserDetailsModel]),
 postgres_config.init()     
     )
     try:
