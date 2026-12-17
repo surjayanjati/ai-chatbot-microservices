@@ -1,5 +1,6 @@
+from src.registry.agent_registry import agent_websocket_controller
 import asyncio
-from fastapi import FastAPI
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 import os
 from dotenv import load_dotenv
 from mcp import ClientSession
@@ -78,6 +79,7 @@ async def lifespan(app: FastAPI):
     port = os.getenv("PORT", "8000")
     print("Agent compiled and ready!")
     print(f"Swagger Docs available at http://127.0.0.1:{port}/docs")
+    print(f"WebSocket available at ws://127.0.0.1:{port}/api/v1/ws/chat/{{user_id}}")
 
     try:
         yield
@@ -97,7 +99,16 @@ app = FastAPI(
     docs_url="/docs",
     redoc_url="/redoc",
     lifespan=lifespan,
-)
+);
+
+# setting up the websocket ------------------------------------/
+@agent_route.websocket("/ws/chat/{user_id}")
+async def chat_ws(websocket:WebSocket,user_id:str):
+    await websocket.accept();
+    try:
+        await agent_websocket_controller.handleMessage(websocket,user_id)
+    except WebSocketDisconnect:
+        print(f'Client {user_id} disconnected')
 
 app.include_router(agent_route, prefix="/api/v1")
 

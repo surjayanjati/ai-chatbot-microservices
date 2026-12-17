@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends
-from src.registry.agent_registry import agent_controller
+from src.registry.agent_registry import agent_controller, agent_websocket_controller
 from src.registry.middleware_registry import leaky_bucket
 
 agent_route = APIRouter()
@@ -19,4 +19,8 @@ agent_route.add_api_route(
     dependencies=[Depends(leaky_bucket)],
     tags=["Files"],
     summary="Upload and chunk a file",
+)
+agent_route.add_api_websocket_route(
+    '/ws/chat/{user_id}',
+    agent_websocket_controller.handleMessage,
 )

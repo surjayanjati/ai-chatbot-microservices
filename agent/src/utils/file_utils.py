@@ -1,3 +1,6 @@
+import base64
+import io
+from fastapi import UploadFile
 from src.interface.common_interface import FileChunk
 from typing import TypedDict
 from fastapi import UploadFile
@@ -56,6 +59,10 @@ class FileUtils:
             metadata=chunk["metadata"];
             metaDatas.append(metadata);
         return metaDatas;
+
+    def bytes_to_upload_file(self, file_data: str, filename: str) -> UploadFile:
+        file_bytes = base64.b64decode(file_data)
+        return UploadFile(file=io.BytesIO(file_bytes), filename=filename)
 
     def combineEmbeddingWithMetadata(self, chunks: list[FileChunk], embeddings):
         return [
