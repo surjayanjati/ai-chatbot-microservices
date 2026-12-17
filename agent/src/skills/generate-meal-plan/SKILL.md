@@ -11,11 +11,9 @@ user this skill whenever the user asks to generate weekly a meal plan him/her
 
 1. check user prompt properly  if it holds any recomendation like dietary restrciton or any suggestion use that
 
-2. use userId to call `get_user_physical_details` which will provide user age sex and other physical information if not available ignore
+2. use `user_id` to call `get_user_profile_and_targets` (a single combined tool) to fetch both physical details (age, sex, height, weight) and latest nutrition targets (protein, calories, carbs, fat) in one call. Ignore any missing fields.
 
-3. use userId to call `get_latest_target` which will provide user latest target like protein fat so using that meal plan should be generated based on that ignore if not available
-
-4. also make simple query regarding user preference and dietary restriction to run an embedding check on our pg vector table using the search_documents and take into consideration if any input like this available
+3. also make a simple query regarding user preference and dietary restriction to run an embedding check on our pg vector table using `search_documents` and take into consideration if any input like this is available.
 
 5. Once the above checks are completed, using the inputs gathered, generate a **7-day weekly diet plan** following this exact JSON structure:
 
@@ -42,12 +40,15 @@ user this skill whenever the user asks to generate weekly a meal plan him/her
         "directions": "Cook oats with almond milk for 5 minutes, top with chia seeds, and serve alongside scrambled egg whites."
       }
     ],
-    "2": [],
-    "3": [],
-    "4": [],
-    "5": [],
-    "6": [],
-    "7": []
+    "2": [
+      {
+        "mealName": "Breakfast - Paneer & Whole Wheat Toast",
+        "macroInsights": { "calories": 500, "protein": 32, "carbs": 45, "fat": 18, "fiber": 6 },
+        "ingredients": ["100g paneer", "2 slices whole wheat bread", "1 tsp olive oil"],
+        "directions": "Grill paneer with spices and serve with toasted whole wheat bread."
+      }
+    ]
+    // Continue with full meal arrays for "3", "4", "5", "6", and "7" in the exact same format
   }
 }
 ```

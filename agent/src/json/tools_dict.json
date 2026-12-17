@@ -1,0 +1,17 @@
+{
+  "meal_agent": [
+    "get_latest_target",
+    "get_user_physical_details",
+    "get_user_profile_and_targets",
+    "search_documents"
+  ],
+  "workout_agent": [
+    "get_user_physical_details",
+    "get_user_profile_and_targets",
+    "search_documents"
+  ],
+  "email_agent": [
+    "send_email",
+    "search_documents"
+  ]
+}

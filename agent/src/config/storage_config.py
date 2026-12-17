@@ -1,4 +1,5 @@
 import asyncio
+import json
 import os
 from typing import Protocol
 import boto3
@@ -75,3 +76,20 @@ class StorageClass:
     ) -> str:
         key = self.build_key(user_id, filename)
         return await self.adapter.upload(file_bytes, key, content_type)
+
+    async def get_json(self, key: str) -> dict | None:
+        aws = self.adapter.strategy
+        if not isinstance(aws, AwsStorageConfig) or not aws.bucket:
+            return None
+        try:
+            res = await asyncio.to_thread(
+                aws.s3.get_object, Bucket=aws.bucket, Key=key
+            )
+            body = await asyncio.to_thread(res["Body"].read)
+            return json.loads(body.decode("utf-8"))
+        except Exception:
+            return None
+
+    async def put_json(self, key: str, data: dict) -> str:
+        payload = json.dumps(data, indent=2).encode("utf-8")
+        return await self.adapter.upload(payload, key, "application/json")

@@ -5,10 +5,12 @@ import os
 from dotenv import load_dotenv
 from mcp import ClientSession
 from mcp.client.sse import sse_client
-from src.routes.agent_route import agent_route
+from src.routes.general_route import general_route
+from src.routes.admin_route import admin_route
+from src.routes.prompt_route import prompt_route
 from contextlib import asynccontextmanager, AsyncExitStack
 from langchain_mcp_adapters.tools import load_mcp_tools
-from src.registry.common_registry import agent_utils,memory_saver, mongo_config,embedding_utils, pinecone_config, pg_vector_config, skills_utils, redis_config
+from src.registry.common_registry import agent_utils,memory_saver, mongo_config,embedding_utils, pinecone_config, pg_vector_config, skills_utils, redis_config, storage_config, json_utils
 from src.models.user_conversation_model import UserConversationModel
 from src.models.message_model import Message
 from src.models.user_conversation_model import UserConversationModel
@@ -21,7 +23,6 @@ mcp_api_key = os.getenv("MCP_API_KEY")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    print("before starting")
     stack = AsyncExitStack()
     mcp_tools = []
 
@@ -34,19 +35,12 @@ async def lifespan(app: FastAPI):
     )
     if isinstance(results[0], Exception):
         raise Exception(f"Mongodb connection failed: {results[0]}")
-    print("Mongodb connection successfull")
     if isinstance(results[1], Exception):
         print(f"Error in establishing connection with grpc: {results[1]}")
-    else:
-        print("grpc client setup successfull")
     if isinstance(results[2], Exception):
         print(f"Warning: could not initialize Pinecone: {results[2]}")
-    else:
-        print("Pinecone initialized successfully!")
     if isinstance(results[3], Exception):
         print(f"Warning: could not initialize Redis: {results[3]}")
-    else:
-        print("Redis initialized successfully!")
 
     try:
         mcp_headers = {"Authorization": f"Bearer {mcp_api_key}"} if mcp_api_key else None
@@ -54,10 +48,8 @@ async def lifespan(app: FastAPI):
         session = await stack.enter_async_context(ClientSession(read, write))
         await session.initialize()
         app.state.mcp_client = session
-        print("mcp client established")
 
         mcp_tools = await load_mcp_tools(session)
-        print(f"Loaded {len(mcp_tools)} tools from MCP server")
     except Exception as e:
         print(f"Warning: could not connect to MCP server at {mcp_url}: {e}")
 
@@ -67,17 +59,23 @@ async def lifespan(app: FastAPI):
     try:
         checkpointer = await memory_saver.init()
         app.state.checkpointer = checkpointer
-        print("Postgres checkpointer initialized!")
         await pg_vector_config.init(memory_saver.pool)
     except Exception as e:
         print(f"Warning: could not initialize Postgres checkpointer: {e}")
 
     agent_utils.set_strategy("gemini")
-    app.state.agent = agent_utils.create_agent(
-        [*mcp_tools, skills_utils.get_tool()], checkpointer=checkpointer
+    tools_dict = await json_utils.load_from_s3_or_local(
+        "config/tools_dict.json", "tools_dict.json", storage_config
     )
+    app.state.agents = agent_utils.create_agents(
+        mcp_tools=mcp_tools,
+        skills_tool=skills_utils.get_tool(),
+        tools_dict=tools_dict,
+        checkpointer=checkpointer,
+    )
+    app.state.agent = app.state.agents["general"]
     port = os.getenv("PORT", "8000")
-    print("Agent compiled and ready!")
+    print(f"Agents up ({len(app.state.agents)}): {', '.join(app.state.agents.keys())}")
     print(f"Swagger Docs available at http://127.0.0.1:{port}/docs")
     print(f"WebSocket available at ws://127.0.0.1:{port}/api/v1/ws/chat/{{user_id}}")
 
@@ -101,15 +99,8 @@ app = FastAPI(
     lifespan=lifespan,
 );
 
-# setting up the websocket ------------------------------------/
-@agent_route.websocket("/ws/chat/{user_id}")
-async def chat_ws(websocket:WebSocket,user_id:str):
-    await websocket.accept();
-    try:
-        await agent_websocket_controller.handleMessage(websocket,user_id)
-    except WebSocketDisconnect:
-        print(f'Client {user_id} disconnected')
-
-app.include_router(agent_route, prefix="/api/v1")
+app.include_router(general_route, prefix="/api/v1")
+app.include_router(admin_route, prefix="/api/v1/admin")
+app.include_router(prompt_route, prefix="/api/v1/prompts")
 
 

@@ -21,7 +21,6 @@ class EmbeddingGrpcClient:
     async def init(self):
         self.channel = grpc.aio.insecure_channel(self.grpc_url)
         self.stub = embedding_pb2_grpc.EmbeddingServiceStub(self.channel)
-        print(f"gRPC Embedding client connected to {self.grpc_url}")
         return self.stub
 
     async def generate_sparse(self, texts: list[str]) -> list[dict]:

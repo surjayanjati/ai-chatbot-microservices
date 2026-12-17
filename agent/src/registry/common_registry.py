@@ -11,8 +11,10 @@ from src.config.queue_config import QueueConfig
 from src.config.redis_config import RedisConfig
 from src.config.storage_config import StorageClass
 from src.utils.skills_utils import SkillsUtils
-from src.utils.pg_vector_utils import PGVectorUtils
-from src.utils.vector_utils import VectorSearchUtils
+from src.utils.json_utils import JsonUtils
+from src.utils.prompt_utils import PromptUtils
+from src.services.prompt_service import PromptService
+from src.utils.vector_utils import PGVectorUtils, VectorSearchUtils
 from src.config.redis_config import RedisConfig
 agent_utils = AiFactory()
 
@@ -38,6 +40,12 @@ redis_config = RedisConfig()
 storage_config = StorageClass()
 
 skills_utils = SkillsUtils()
+
+json_utils = JsonUtils()
+
+prompt_utils = PromptUtils(json_utils=json_utils, storage_config=storage_config)
+
+prompt_service = PromptService(prompt_utils=prompt_utils)
 
 pg_vector_utils = PGVectorUtils(pg_vector_config)
 

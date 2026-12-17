@@ -7,7 +7,6 @@ class PgVectorConfig:
         await self.enable_extension()
         await self.init_table()
         await self.init_indexes()
-        print("Pg vector connected")
 
     async def enable_extension(self):
         async with self.pool.connection() as conn:

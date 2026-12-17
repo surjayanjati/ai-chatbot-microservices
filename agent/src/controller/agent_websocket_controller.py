@@ -5,6 +5,7 @@ from src.services.conversation_service import ConversationService
 from src.services.embedding_service import EmbeddingService
 from src.utils.agent_utils import AiFactory
 
+import asyncio
 from datetime import datetime, timezone
 from fastapi import WebSocket, WebSocketDisconnect
 class AgentWebSocketController:
@@ -29,25 +30,18 @@ class AgentWebSocketController:
                 prompt = payload.get("prompt", "")
                 thread_id = payload.get("thread_id")
                 filename = payload.get("filename")
-                file_data = payload.get("file_data")
+                approve = bool(payload.get("approve", False))
 
                 resolved_thread_id = self.conversation_service.generate_thread_id(thread_id)
-                if filename and file_data:
-                    upload_file = self.embedding_service.file_utils.bytes_to_upload_file(
-                        file_data, filename
-                    )
-                    pg_vector_data = await self.embedding_service.file_to_embedding_handler(
-                        file=upload_file,
-                        user_id=str(user_id),
-                        thread_id=resolved_thread_id,
-                    )
-                    await self.embedding_service.store_embeddings(pg_vector_data)
-                conv = await self.conversation_service.resolve_conversation(
-                    resolved_thread_id, user_id
-                )
                 conversation_id, conversation_name = (
-                    conv["conversation_id"],
-                    conv["conversation_name"],
+                    await self.conversation_service.resolve_conversation(
+                        resolved_thread_id, user_id
+                    )
+                )
+                
+                # picking which agent to use based on user type of query ------------/
+                agent_name = await self.agent_utils.resolve_agent_name(
+                    approve, prompt or "", self.embedding_service
                 )
 
                 if filename:
@@ -55,6 +49,8 @@ class AgentWebSocketController:
                         f"[User just uploaded file: {filename} (user_id={user_id})]\n"
                         f"{prompt or 'Summarize the uploaded file.'}"
                     )
+                else:
+                    prompt = f"[user_id={user_id}]\n{prompt}"
 
                 user_timestamp = datetime.now(timezone.utc).isoformat()
                 ai_success, final_content = await self.agent_service.stream_generate(
@@ -64,14 +60,28 @@ class AgentWebSocketController:
                     conversation_name=conversation_name,
                     memories=[],
                     websocket=websocket,
+                    agent_name=agent_name,
+                    resume=approve,
                 )
+
+                if final_content.get("paused"):
+                    print(f"Waiting for email approval on thread {resolved_thread_id}")
+                    await websocket.send_json(
+                        {
+                            "type": "approval_required",
+                            "tool_calls": final_content["tool_calls"],
+                            "thread_id": resolved_thread_id,
+                        }
+                    )
+                    continue
 
                 final_title = (
                     conversation_name
                     or final_content.get("conversation_name")
                     or "New Chat"
                 )
-
+                
+                # sending message over  queue for storing in cht-service -------------/
                 ai_payload = await self.conversation_service.push_conversation_turn(
                     conversation_id=conversation_id,
                     user_id=user_id,
@@ -82,12 +92,21 @@ class AgentWebSocketController:
                     ai_data=final_content.get("data"),
                 )
 
+                # doing a background task for text storing in pg vector based on importance
+                if final_content.get("importance", 0) >= 7:
+                    asyncio.create_task(
+                        self.embedding_service.store_text_in_pgvector(
+                            prompt or "", str(user_id), resolved_thread_id
+                        )
+                    )
+
                 await websocket.send_json(
                     {
                         "type": "done",
                         "success": ai_success,
                         "ai_content": ai_payload,
                         "thread_id": resolved_thread_id,
+                        "importance": final_content.get("importance", 0),
                     }
                 )
         except WebSocketDisconnect:

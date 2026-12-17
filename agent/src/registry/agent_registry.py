@@ -1,4 +1,4 @@
-from src.controller.agent_controller import AgentController
+from src.controller.general_controller import GeneralController
 from src.registry.common_registry import (
     agent_utils,
     general_utils,
@@ -28,8 +28,7 @@ embedding_service = EmbeddingService(
 
 agent_service = AgentService(ai_factory=agent_utils)
 
-agent_controller = AgentController(
-    agent_service=agent_service,
+general_controller = GeneralController(
     conversation_service=conversation_service,
     embedding_service=embedding_service,
     ai_factory=agent_utils,

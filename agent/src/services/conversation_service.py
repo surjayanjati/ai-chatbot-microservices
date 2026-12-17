@@ -23,15 +23,12 @@ class ConversationService:
 
     async def resolve_conversation(
         self, thread_id: str | None, user_id: str | int
-    ) -> dict:
+    ) -> tuple[str, str | None]:
         resolved_thread_id = self.generate_thread_id(thread_id)
         conv = await self.user_conversation_utils.getThreadId(
             resolved_thread_id, str(user_id)
         )
-        return {
-            "conversation_id": conv["conversation_id"],
-            "conversation_name": conv["conversation_name"],
-        }
+        return conv["conversation_id"], conv["conversation_name"]
 
     async def save_conversation(
         self,

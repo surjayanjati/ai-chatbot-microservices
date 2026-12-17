@@ -21,7 +21,6 @@ class RedisConfig:
             raise ValueError("REDIS_URL is not defined")
         self.client = redis.from_url(self.redis_url, decode_responses=True)
         await self.client.ping()
-        print("Redis connected successfully")
         return self.client
 
     async def get_leaky_bucket(self, user_id: str) -> dict | None:

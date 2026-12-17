@@ -74,7 +74,7 @@ class AiFactory:
         except Exception as e:
             raise RuntimeError(f"Failed to set LLM strategy: {e}") from e
 
-    def create_agent(self, tools=None, checkpointer=None):
+    def create_agent(self, tools=None, checkpointer=None, interrupt_before=None):
         try:
             if self.llm is None:
                 raise ValueError("Define an LLM first using set_strategy()")
@@ -83,13 +83,44 @@ class AiFactory:
                 "model": self.llm,
                 "tools": tools if tools else [],
                 "checkpointer": checkpointer,
-                 "response_format":AgentResponse,
+                "response_format": AgentResponse,
                 "prompt": self.load_system_prompt(),
             }
+            if interrupt_before:
+                params["interrupt_before"] = interrupt_before
             self.agent = create_react_agent(**params)
             return self.agent
         except Exception as e:
             raise RuntimeError(f"Error creating agent: {e}") from e
+
+    def create_agents(
+        self,
+        mcp_tools: list,
+        skills_tool,
+        tools_dict: dict[str, list[str] | set[str]],
+        checkpointer=None,
+    ) -> dict:
+        agents = {
+            agent_name: self.create_agent(
+                [t for t in mcp_tools if t.name in allowed_tools] + [skills_tool],
+                checkpointer=checkpointer,
+                interrupt_before=["tools"] if agent_name == "email_agent" else None,
+            )
+            for agent_name, allowed_tools in tools_dict.items()
+        }
+        agents["general"] = self.create_agent(
+            [*mcp_tools, skills_tool], checkpointer=checkpointer
+        )
+        return agents
+
+    @staticmethod
+    async def resolve_agent_name(
+        approve: bool, prompt: str, embedding_service
+    ) -> str:
+        if approve:
+            return "email_agent"
+        route_res = await embedding_service.match_agent_route(prompt or "")
+        return route_res.get("agent_name", "general")
 
     @staticmethod
     def validate_upload_request(file, user_id: str | None) -> None:
