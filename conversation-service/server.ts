@@ -7,6 +7,9 @@ dotenv.config();
 const PORT = process.env.PORT || 3001;
 const app = Express();
 app.use(Express.json());
+app.get("/health", (_req, res) => {
+    res.status(200).json({ status: "ok" });
+});
 app.use("/api/v1/chat", chatRouter);
 
 export { app };

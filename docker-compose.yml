@@ -1,0 +1,83 @@
+services:
+  embedding-service:
+    container_name: flexmantra-embedding-service
+    build:
+      context: ./embedding-service
+      dockerfile: Dockerfile
+    ports:
+      - "50051:50051"
+    restart: unless-stopped
+    networks:
+      - flexmantra-network
+
+  express-server:
+    container_name: flexmantra-express-server
+    build:
+      context: ./express-server
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    env_file:
+      - ./express-server/.env
+    restart: unless-stopped
+    networks:
+      - flexmantra-network
+
+  conversation-service:
+    container_name: flexmantra-conversation-service
+    build:
+      context: ./conversation-service
+      dockerfile: Dockerfile
+    ports:
+      - "8500:8500"
+    env_file:
+      - ./conversation-service/.env
+    restart: unless-stopped
+    networks:
+      - flexmantra-network
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8500/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+  conversation-worker:
+    container_name: flexmantra-conversation-worker
+    build:
+      context: ./conversation-service
+      dockerfile: Dockerfile
+    command: ["node", "dist/worker.js"]
+    env_file:
+      - ./conversation-service/.env
+    restart: unless-stopped
+    networks:
+      - flexmantra-network
+    depends_on:
+      conversation-service:
+        condition: service_healthy
+
+  agent-service:
+    container_name: flexmantra-agent-service
+    build:
+      context: ./agent
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./agent/.env
+    restart: unless-stopped
+    networks:
+      - flexmantra-network
+    depends_on:
+      - embedding-service
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+networks:
+  flexmantra-network:
+    driver: bridge

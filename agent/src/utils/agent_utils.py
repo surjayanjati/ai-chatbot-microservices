@@ -2,10 +2,14 @@ from pydantic import BaseModel, Field
 import json
 import os
 from dotenv import load_dotenv
+from langchain_core.messages import trim_messages
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langgraph.prebuilt import create_react_agent
+from langfuse.langchain import CallbackHandler
 from pathlib import Path
 load_dotenv()
+
+langfuse_handler = CallbackHandler()
 
 class AgentResponse(BaseModel):
     answer:str=Field(...,description="The final asnwer to the user's prompt")
@@ -53,10 +57,10 @@ class AiFactory:
         return cls.__instance
 
     def load_system_prompt(self) -> str:
-        from src.utils.skills_utils import SkillsUtils
+        from src.agents.skills.skill_loader import SkillLoader
 
         base_prompt = self.system_prompt_path.read_text(encoding="utf-8").strip()
-        skills_index = SkillsUtils().get_skills_index()
+        skills_index = SkillLoader().get_skills_index()
         return f"{base_prompt}\n\n{skills_index}"
 
     def llm_factory(self, llm_type: str):
@@ -74,6 +78,18 @@ class AiFactory:
         except Exception as e:
             raise RuntimeError(f"Failed to set LLM strategy: {e}") from e
 
+    @staticmethod
+    def trim_history(state: dict) -> dict:
+        trimmed = trim_messages(
+            state["messages"],
+            strategy="last",
+            token_counter=len,
+            max_tokens=10,
+            start_on="human",
+            include_system=True,
+        )
+        return {"llm_input_messages": trimmed}
+
     def create_agent(self, tools=None, checkpointer=None, interrupt_before=None):
         try:
             if self.llm is None:
@@ -85,6 +101,7 @@ class AiFactory:
                 "checkpointer": checkpointer,
                 "response_format": AgentResponse,
                 "prompt": self.load_system_prompt(),
+                "pre_model_hook": self.trim_history,
             }
             if interrupt_before:
                 params["interrupt_before"] = interrupt_before
@@ -114,13 +131,49 @@ class AiFactory:
         return agents
 
     @staticmethod
-    async def resolve_agent_name(
+    def build_agent_config(conversation_id: str, user_id: str | int) -> dict:
+        return {
+            "configurable": {"thread_id": conversation_id},
+            "callbacks": [langfuse_handler],
+            "metadata": {
+                "langfuse_user_id": str(user_id),
+                "langfuse_session_id": conversation_id,
+            },
+        }
+
+    @staticmethod
+    def merge_agent_results(results: list[tuple[bool, dict]]) -> dict:
+        paused_calls = [fc["tool_calls"] for _, fc in results if fc.get("paused")]
+        if paused_calls:
+            return {"paused": True, "tool_calls": paused_calls[0]}
+
+        return {
+            "paused": False,
+            "ai_success": all(ok for ok, _ in results),
+            "answer": "\n\n".join(
+                fc.get("answer", "") for _, fc in results if fc.get("answer")
+            ),
+            "data": [fc.get("data") for _, fc in results if fc.get("data") is not None],
+            "importance": max(
+                (fc.get("importance", 0) for _, fc in results), default=0
+            ),
+            "conversation_name": next(
+                (
+                    fc.get("conversation_name")
+                    for _, fc in results
+                    if fc.get("conversation_name")
+                ),
+                None,
+            ),
+        }
+
+    @staticmethod
+    async def resolve_agent_names(
         approve: bool, prompt: str, embedding_service
-    ) -> str:
+    ) -> list[str]:
         if approve:
-            return "email_agent"
-        route_res = await embedding_service.match_agent_route(prompt or "")
-        return route_res.get("agent_name", "general")
+            return ["email_agent"]
+        return await embedding_service.match_agent_routes(prompt or "")
 
     @staticmethod
     def validate_upload_request(file, user_id: str | None) -> None:

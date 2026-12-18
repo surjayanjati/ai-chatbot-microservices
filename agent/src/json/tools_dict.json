@@ -8,6 +8,7 @@
   "workout_agent": [
     "get_user_physical_details",
     "get_user_profile_and_targets",
+    "get_workout_context",
     "search_documents"
   ],
   "email_agent": [

@@ -10,7 +10,7 @@ from src.config.pg_vector_config import PgVectorConfig
 from src.config.queue_config import QueueConfig
 from src.config.redis_config import RedisConfig
 from src.config.storage_config import StorageClass
-from src.utils.skills_utils import SkillsUtils
+from src.agents.skills.skill_loader import SkillLoader
 from src.utils.json_utils import JsonUtils
 from src.utils.prompt_utils import PromptUtils
 from src.services.prompt_service import PromptService
@@ -39,7 +39,7 @@ redis_config = RedisConfig()
 
 storage_config = StorageClass()
 
-skills_utils = SkillsUtils()
+skills_utils = SkillLoader()
 
 json_utils = JsonUtils()
 

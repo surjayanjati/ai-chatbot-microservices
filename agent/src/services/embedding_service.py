@@ -148,6 +148,34 @@ class EmbeddingService:
             "score": top.get("score", 0.0),
         }
 
+    async def match_agent_routes(
+        self,
+        query: str,
+        namespace: str = "agentRouter",
+        top_k: int = 5,
+        threshold: float = 0.45,
+    ) -> list[str]:
+        hybrid_vectors = await self.vector_search_utils.embedding_utils.generate_hybrid(
+            [query]
+        )
+        if not hybrid_vectors:
+            return ["general"]
+
+        vec = hybrid_vectors[0]
+        matches = await self.vector_search_utils.pinecone_config.query_memories(
+            namespace=namespace,
+            dense_vector=vec["dense"],
+            sparse_vector=vec["sparse"],
+            top_k=top_k,
+        )
+        agents: list[str] = []
+        for m in matches:
+            if m.get("score", 0) >= threshold:
+                name = m.get("metadata", {}).get("agent_name")
+                if name and name not in agents:
+                    agents.append(name)
+        return agents if agents else ["general"]
+
     async def search(
         self,
         query: str,

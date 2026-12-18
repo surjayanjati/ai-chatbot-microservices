@@ -9,7 +9,10 @@ from src.registry.common_registry import (
 )
 from src.registry.file_registy import file_utils
 from src.registry.user_conversation_registry import user_conversation_utils
-from src.services.agent_service import AgentService
+from src.agents.email_agent_service import EmailAgentService
+from src.agents.general_agent_service import GeneralAgentService
+from src.agents.meal_agent_service import MealAgentService
+from src.agents.workout_agent_service import WorkoutAgentService
 from src.services.conversation_service import ConversationService
 from src.services.embedding_service import EmbeddingService
 from src.controller.agent_websocket_controller import AgentWebSocketController
@@ -26,7 +29,13 @@ embedding_service = EmbeddingService(
     pg_vector_utils=pg_vector_utils,
 )
 
-agent_service = AgentService(ai_factory=agent_utils)
+general_agent_service = GeneralAgentService(ai_factory=agent_utils)
+agent_services_map = {
+    "meal_agent": MealAgentService(ai_factory=agent_utils),
+    "workout_agent": WorkoutAgentService(ai_factory=agent_utils),
+    "email_agent": EmailAgentService(ai_factory=agent_utils),
+    "general": general_agent_service,
+}
 
 general_controller = GeneralController(
     conversation_service=conversation_service,
@@ -36,9 +45,10 @@ general_controller = GeneralController(
 )
 
 agent_websocket_controller = AgentWebSocketController(
-       agent_service=agent_service,
+    agent_service=general_agent_service,
     conversation_service=conversation_service,
     embedding_service=embedding_service,
     ai_factory=agent_utils,
     storage_config=storage_config,
+    agent_services=agent_services_map,
 )

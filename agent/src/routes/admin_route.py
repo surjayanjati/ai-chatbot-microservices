@@ -19,3 +19,17 @@ admin_route.add_api_route(
     tags=["Admin"],
     summary="Update agent tools_dict config in S3",
 )
+admin_route.add_api_route(
+    "/settings",
+    admin_controller.get_general_settings,
+    methods=["GET"],
+    tags=["Admin"],
+    summary="Get general-settings.json from S3 or local fallback",
+)
+admin_route.add_api_route(
+    "/settings",
+    admin_controller.update_general_settings,
+    methods=["PUT"],
+    tags=["Admin"],
+    summary="Append/update keys in general-settings.json in S3",
+)

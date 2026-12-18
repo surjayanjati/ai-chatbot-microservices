@@ -2,9 +2,9 @@ from pathlib import Path
 from langchain_core.tools import tool
 
 
-class SkillsUtils:
+class SkillLoader:
     def __init__(self):
-        self.skills_dir = Path(__file__).resolve().parents[1] / "skills"
+        self.skills_dir = Path(__file__).resolve().parent
 
     def get_skills_index(self) -> str:
         lines = ["Available skills (call load_skill(skill_name) when relevant):"]

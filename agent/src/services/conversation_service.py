@@ -56,7 +56,7 @@ class ConversationService:
         conversation_name: str,
         timestamp: str,
         attachments: list[str] | None = None,
-        data: dict | None = None,
+        data: dict | list | None = None,
     ) -> QueueMessagePayload:
         payload: QueueMessagePayload = {
             "conversationId": conversation_id,
@@ -81,7 +81,7 @@ class ConversationService:
         conversation_name: str,
         user_timestamp: str,
         attachments: list[str] | None = None,
-        ai_data: dict | None = None,
+        ai_data: dict | list | None = None,
     ) -> QueueMessagePayload:
         user_payload = self.build_queue_payload(
             conversation_id=conversation_id,

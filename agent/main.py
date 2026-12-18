@@ -8,13 +8,12 @@ from mcp.client.sse import sse_client
 from src.routes.general_route import general_route
 from src.routes.admin_route import admin_route
 from src.routes.prompt_route import prompt_route
+from src.agents.tools.tools_loader import AgentToolsLoader
 from contextlib import asynccontextmanager, AsyncExitStack
 from langchain_mcp_adapters.tools import load_mcp_tools
 from src.registry.common_registry import agent_utils,memory_saver, mongo_config,embedding_utils, pinecone_config, pg_vector_config, skills_utils, redis_config, storage_config, json_utils
 from src.models.user_conversation_model import UserConversationModel
-from src.models.message_model import Message
 from src.models.user_conversation_model import UserConversationModel
-from src.models.message_model import Message
 from langfuse import get_client
 load_dotenv()
 
@@ -64,9 +63,7 @@ async def lifespan(app: FastAPI):
         print(f"Warning: could not initialize Postgres checkpointer: {e}")
 
     agent_utils.set_strategy("gemini")
-    tools_dict = await json_utils.load_from_s3_or_local(
-        "config/tools_dict.json", "tools_dict.json", storage_config
-    )
+    tools_dict = await AgentToolsLoader(json_utils, storage_config).load_tools_dict()
     app.state.agents = agent_utils.create_agents(
         mcp_tools=mcp_tools,
         skills_tool=skills_utils.get_tool(),
@@ -98,6 +95,10 @@ app = FastAPI(
     redoc_url="/redoc",
     lifespan=lifespan,
 );
+
+@app.get("/health")
+async def health():
+    return {"status": "ok"}
 
 app.include_router(general_route, prefix="/api/v1")
 app.include_router(admin_route, prefix="/api/v1/admin")
