@@ -1,5 +1,5 @@
 import uuid
-from src.config.pinecone_config import PineconeConfig
+from flexmantra_auth import PineconeConfig
 from src.utils.embedding_client_utils import EmbeddingGrpcClient
 
 

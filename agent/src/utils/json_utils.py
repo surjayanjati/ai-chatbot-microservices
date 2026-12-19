@@ -1,6 +1,6 @@
 import json
 from pathlib import Path
-from src.config.storage_config import StorageClass
+from flexmantra_auth import StorageConfig as StorageClass
 
 
 class JsonUtils:

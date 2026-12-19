@@ -1,7 +1,7 @@
 import asyncio
 from datetime import datetime, timezone
 from typing import Literal
-from src.config.queue_config import QueueConfig
+from flexmantra_auth import QueueConfig
 from src.interface.queue_interface import QueueMessagePayload
 from src.utils.general_utils import GeneralUtils
 from src.utils.user_conversation_utils import UserConversationUtils

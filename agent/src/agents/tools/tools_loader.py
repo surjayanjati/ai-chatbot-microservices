@@ -1,4 +1,4 @@
-from src.config.storage_config import StorageClass
+from flexmantra_auth import StorageConfig as StorageClass
 from src.utils.json_utils import JsonUtils
 
 

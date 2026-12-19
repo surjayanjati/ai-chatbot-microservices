@@ -1,7 +1,7 @@
 import asyncio
 from fastapi import File, Form, UploadFile
 from pydantic import BaseModel, Field
-from src.config.storage_config import StorageClass
+from flexmantra_auth import StorageConfig as StorageClass
 from src.services.conversation_service import ConversationService
 from src.services.embedding_service import EmbeddingService
 from src.utils.agent_utils import AiFactory

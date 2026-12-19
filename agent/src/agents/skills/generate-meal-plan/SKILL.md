@@ -58,3 +58,7 @@ user this skill whenever the user asks to generate weekly a meal plan him/her
 - Include all 7 days (`"1"` through `"7"`), with multiple meals per day (e.g., Breakfast, Lunch, Snack, Dinner) matching the user's macro targets and dietary preferences.
 - Every meal must include `mealName`, `macroInsights`, `ingredients` (array), and `directions`.
 - NEVER use `"..."`, placeholders, or empty arrays `[]`—every day `"1"` through `"7"` must contain full meal objects.
+
+## Fallback Behavior When User Details Are Missing
+- Physical details, goals, and dietary preferences/restrictions are **optional**.
+- If any of them are missing or unavailable from tools, **do not refuse or ask follow-up questions** — use sensible balanced defaults (e.g. ~2000 kcal/day, balanced protein/carbs/fat, no restrictions) and generate the complete 7-day meal plan immediately.

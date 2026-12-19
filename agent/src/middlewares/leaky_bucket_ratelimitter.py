@@ -1,6 +1,6 @@
 import time
 from fastapi import Form, HTTPException, Request
-from src.config.redis_config import RedisConfig
+from flexmantra_auth import RedisManager as RedisConfig
 
 
 class UserLeakyBucket:

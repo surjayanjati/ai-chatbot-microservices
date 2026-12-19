@@ -1,3 +1,5 @@
+from beanie import init_beanie
+from pymongo import AsyncMongoClient
 from src.registry.agent_registry import agent_websocket_controller
 import asyncio
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
@@ -26,20 +28,19 @@ async def lifespan(app: FastAPI):
     mcp_tools = []
 
     results = await asyncio.gather(
-        mongo_config.init([UserConversationModel]),
+        init_beanie(
+            database=AsyncMongoClient(os.getenv("MONGO_URI"))[
+                os.getenv("MONGO_DB_NAME", "flex-mantra")
+            ],
+            document_models=[UserConversationModel],
+        ),
         embedding_utils.init(),
-        pinecone_config.init(),
-        redis_config.init(),
         return_exceptions=True,
     )
     if isinstance(results[0], Exception):
         raise Exception(f"Mongodb connection failed: {results[0]}")
     if isinstance(results[1], Exception):
         print(f"Error in establishing connection with grpc: {results[1]}")
-    if isinstance(results[2], Exception):
-        print(f"Warning: could not initialize Pinecone: {results[2]}")
-    if isinstance(results[3], Exception):
-        print(f"Warning: could not initialize Redis: {results[3]}")
 
     try:
         mcp_headers = {"Authorization": f"Bearer {mcp_api_key}"} if mcp_api_key else None

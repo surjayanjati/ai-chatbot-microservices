@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from typing import Any
 from fastapi import HTTPException, WebSocket, WebSocketDisconnect
 from src.registry.user_package_registry import auth_middleware
-from src.config.storage_config import StorageClass
+from flexmantra_auth import StorageConfig as StorageClass
 from src.services.conversation_service import ConversationService
 from src.services.embedding_service import EmbeddingService
 from src.utils.agent_utils import AiFactory
@@ -68,7 +68,7 @@ class AgentWebSocketController:
                     *(
                         self.agent_services.get(name, self.agent_service).stream_generate(
                             prompt=formatted_prompt,
-                            user_id=int(user_id),
+                            user_id=user_id,
                             conversation_id=conversation_id,
                             conversation_name=conversation_name,
                             memories=[],
