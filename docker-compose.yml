@@ -10,15 +10,15 @@ services:
     networks:
       - flexmantra-network
 
-  express-server:
-    container_name: flexmantra-express-server
+  user-service:
+    container_name: flexmantra-user-service
     build:
-      context: ./express-server
+      context: ./user-service
       dockerfile: Dockerfile
     ports:
       - "3000:3000"
     env_file:
-      - ./express-server/.env
+      - ./user-service/.env
     restart: unless-stopped
     networks:
       - flexmantra-network

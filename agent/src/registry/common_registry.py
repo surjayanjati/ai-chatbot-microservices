@@ -1,6 +1,6 @@
 from src.utils.agent_utils import AiFactory
 from src.utils.memorysaver import MemorySaver
-from src.config.mongo_config import MongoConfig
+from src.registry.user_package_registry import mongo_config
 from src.helper.db_helper import DbHelper
 
 from src.utils.general_utils import GeneralUtils
@@ -20,7 +20,7 @@ agent_utils = AiFactory()
 
 memory_saver = MemorySaver()
 
-mongo_config = MongoConfig()
+# mongo_config imported from user_package_registry
 
 db_helper = DbHelper()
 

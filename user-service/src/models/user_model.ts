@@ -7,6 +7,7 @@ export interface IUser extends Document {
     name?: string;
     email?: string;
     userDescription?: string;
+    isPremium: boolean;
     createdAt: Date;
     updatedAt: Date;
 }
@@ -17,6 +18,7 @@ const userSchema = new Schema<IUser>(
         name: { type: String, required: true, trim: true },
         email: { type: String, unique: true, sparse: true, trim: true, lowercase: true },
         userDescription: { type: String, default: "" },
+        isPremium: { type: Boolean, default: false },
     },
     { timestamps: true },
 );

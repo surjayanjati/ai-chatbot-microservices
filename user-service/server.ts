@@ -2,6 +2,7 @@ import express from "express";
 import dotenv from "dotenv";
 import swaggerUi from "swagger-ui-express";
 import userRouter from "./src/routes/user_routes.js";
+import subscriptionRouter from "./src/routes/subscription_routes.js";
 import { swaggerSpec } from "./src/config/swagger_config.js";
 dotenv.config();
 
@@ -15,6 +16,7 @@ app.get("/health", (_req, res) => {
     res.json({ success: true, message: "Express server is running" });
 });
 app.use('/api/v1/user', userRouter)
+app.use('/api/v1/subscription', subscriptionRouter)
 export { app };
 
 async function startServer(

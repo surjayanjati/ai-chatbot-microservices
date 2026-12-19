@@ -16,7 +16,9 @@ export const swaggerSpec = {
     tags: [
         { name: "Health", description: "Server health check" },
         { name: "Users", description: "User management endpoints" },
+        { name: "Subscriptions", description: "User subscription endpoints" },
     ],
+    security: [{ cookieAuth: [] }, { bearerAuth: [] }],
     paths: {
         "/health": {
             get: {
@@ -27,22 +29,67 @@ export const swaggerSpec = {
                 },
             },
         },
+        "/api/v1/subscription": {
+            get: {
+                tags: ["Subscriptions"],
+                summary: "Get all subscriptions for the authenticated user",
+                responses: { 200: { description: "List of subscriptions" } },
+            },
+            post: {
+                tags: ["Subscriptions"],
+                summary: "Create a new subscription for the authenticated user",
+                requestBody: {
+                    required: true,
+                    content: {
+                        "application/json": {
+                            schema: {
+                                type: "object",
+                                required: ["planName", "startDate", "endDate", "amount"],
+                                properties: {
+                                    planName: { type: "string", example: "pro-monthly" },
+                                    status: { type: "string", enum: ["active", "expired", "cancelled"], example: "active" },
+                                    startDate: { type: "string", format: "date-time" },
+                                    endDate: { type: "string", format: "date-time" },
+                                    amount: { type: "number", example: 19.99 },
+                                    currency: { type: "string", example: "USD" },
+                                    paymentProvider: { type: "string", example: "stripe" },
+                                    transactionId: { type: "string", example: "txn_123456" },
+                                },
+                            },
+                        },
+                    },
+                },
+                responses: { 201: { description: "Subscription created" } },
+            },
+        },
+        "/api/v1/subscription/latest": {
+            get: {
+                tags: ["Subscriptions"],
+                summary: "Get the latest subscription for the authenticated user",
+                responses: { 200: { description: "Latest subscription" } },
+            },
+        },
+        "/api/v1/user/token/{userId}": {
+            post: {
+                tags: ["Users"],
+                summary: "Generate accessToken and refreshToken for a user (open)",
+                security: [],
+                parameters: [
+                    { name: "userId", in: "path", required: true, schema: { type: "string" }, example: "1" },
+                ],
+                responses: {
+                    200: { description: "Tokens generated and cookies set" },
+                    404: { description: "User not found" },
+                },
+            },
+        },
         "/api/v1/user": {
             get: {
                 tags: ["Users"],
-                summary: "Get user by query user_id",
-                parameters: [
-                    {
-                        name: "user_id",
-                        in: "query",
-                        required: true,
-                        schema: { type: "string" },
-                        example: "1",
-                    },
-                ],
+                summary: "Get authenticated user",
                 responses: {
                     200: { description: "User fetched" },
-                    400: { description: "user_id is required" },
+                    401: { description: "Unauthorized" },
                     404: { description: "User not found" },
                 },
             },
@@ -64,38 +111,9 @@ export const swaggerSpec = {
                     400: { description: "Validation or duplicate error" },
                 },
             },
-        },
-        "/api/v1/user/{user_id}": {
-            get: {
-                tags: ["Users"],
-                summary: "Get user by path user_id",
-                parameters: [
-                    {
-                        name: "user_id",
-                        in: "path",
-                        required: true,
-                        schema: { type: "string" },
-                        example: "1",
-                    },
-                ],
-                responses: {
-                    200: { description: "User fetched" },
-                    400: { description: "user_id is required" },
-                    404: { description: "User not found" },
-                },
-            },
             put: {
                 tags: ["Users"],
-                summary: "Update user by path user_id",
-                parameters: [
-                    {
-                        name: "user_id",
-                        in: "path",
-                        required: true,
-                        schema: { type: "string" },
-                        example: "1",
-                    },
-                ],
+                summary: "Update authenticated user",
                 requestBody: {
                     required: true,
                     content: {
@@ -109,30 +127,34 @@ export const swaggerSpec = {
                 responses: {
                     200: { description: "User updated" },
                     400: { description: "Validation error" },
+                    401: { description: "Unauthorized" },
                     404: { description: "User not found" },
                 },
             },
             delete: {
                 tags: ["Users"],
-                summary: "Delete user by path user_id",
-                parameters: [
-                    {
-                        name: "user_id",
-                        in: "path",
-                        required: true,
-                        schema: { type: "string" },
-                        example: "1",
-                    },
-                ],
+                summary: "Delete authenticated user",
                 responses: {
                     200: { description: "User deleted" },
-                    400: { description: "user_id is required" },
+                    401: { description: "Unauthorized" },
                     404: { description: "User not found" },
                 },
             },
         },
     },
     components: {
+        securitySchemes: {
+            cookieAuth: {
+                type: "apiKey",
+                in: "cookie",
+                name: "access_token",
+            },
+            bearerAuth: {
+                type: "http",
+                scheme: "bearer",
+                bearerFormat: "JWT",
+            },
+        },
         schemas: {
             CreateUserRequest: {
                 type: "object",

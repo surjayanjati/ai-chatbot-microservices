@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends
 from src.registry.agent_registry import agent_websocket_controller, general_controller
-from src.registry.middleware_registry import leaky_bucket
+from src.registry.user_package_registry import leaky_bucket
 
 general_route = APIRouter()
 router = general_route
@@ -29,5 +29,6 @@ general_route.add_api_route(
 )
 general_route.add_api_websocket_route(
     "/ws/chat/{user_id}",
+    
     agent_websocket_controller.handleMessage,
 )

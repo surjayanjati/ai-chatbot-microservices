@@ -1,7 +1,8 @@
 import asyncio
 from datetime import datetime, timezone
 from typing import Any
-from fastapi import WebSocket, WebSocketDisconnect
+from fastapi import HTTPException, WebSocket, WebSocketDisconnect
+from src.registry.user_package_registry import auth_middleware
 from src.config.storage_config import StorageClass
 from src.services.conversation_service import ConversationService
 from src.services.embedding_service import EmbeddingService
@@ -26,6 +27,13 @@ class AgentWebSocketController:
         self.agent_services = agent_services or {}
 
     async def handleMessage(self, websocket: WebSocket, user_id: str):
+        try:
+            auth_ctx = await auth_middleware.is_user(websocket)  # type: ignore[arg-type]
+            user_id = auth_ctx.user.id
+        except HTTPException:
+            await websocket.close(code=1008)
+            return
+
         await websocket.accept()
         try:
             while True:
