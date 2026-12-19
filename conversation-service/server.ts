@@ -1,6 +1,7 @@
 import Express from "express";
 import dotenv from "dotenv";
 import chatRouter from "./src/routes/chat_routes.js";
+import uploadRouter from "./src/routes/upload_routes.js";
 
 dotenv.config();
 
@@ -11,6 +12,7 @@ app.get("/health", (_req, res) => {
     res.status(200).json({ status: "ok" });
 });
 app.use("/api/v1/chat", chatRouter);
+app.use("/api/v1/chat", uploadRouter);
 
 export { app };
 

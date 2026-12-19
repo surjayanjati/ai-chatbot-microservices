@@ -8,12 +8,12 @@ from dotenv import load_dotenv
 from mcp import ClientSession
 from mcp.client.sse import sse_client
 from src.routes.general_route import general_route
-from src.routes.admin_route import admin_route
-from src.routes.prompt_route import prompt_route
+
+
 from src.agents.tools.tools_loader import AgentToolsLoader
 from contextlib import asynccontextmanager, AsyncExitStack
 from langchain_mcp_adapters.tools import load_mcp_tools
-from src.registry.common_registry import agent_utils,memory_saver, mongo_config,embedding_utils, pinecone_config, pg_vector_config, skills_utils, redis_config, storage_config, json_utils
+from src.registry.common_registry import agent_utils, memory_saver, pg_vector_config, skills_utils, json_utils
 from src.models.user_conversation_model import UserConversationModel
 from src.models.user_conversation_model import UserConversationModel
 from langfuse import get_client
@@ -34,13 +34,10 @@ async def lifespan(app: FastAPI):
             ],
             document_models=[UserConversationModel],
         ),
-        embedding_utils.init(),
         return_exceptions=True,
     )
     if isinstance(results[0], Exception):
         raise Exception(f"Mongodb connection failed: {results[0]}")
-    if isinstance(results[1], Exception):
-        print(f"Error in establishing connection with grpc: {results[1]}")
 
     try:
         mcp_headers = {"Authorization": f"Bearer {mcp_api_key}"} if mcp_api_key else None
@@ -64,7 +61,7 @@ async def lifespan(app: FastAPI):
         print(f"Warning: could not initialize Postgres checkpointer: {e}")
 
     agent_utils.set_strategy("gemini")
-    tools_dict = await AgentToolsLoader(json_utils, storage_config).load_tools_dict()
+    tools_dict = await AgentToolsLoader(json_utils, None).load_tools_dict()
     app.state.agents = agent_utils.create_agents(
         mcp_tools=mcp_tools,
         skills_tool=skills_utils.get_tool(),
@@ -102,7 +99,7 @@ async def health():
     return {"status": "ok"}
 
 app.include_router(general_route, prefix="/api/v1")
-app.include_router(admin_route, prefix="/api/v1/admin")
-app.include_router(prompt_route, prefix="/api/v1/prompts")
+
+
 
 

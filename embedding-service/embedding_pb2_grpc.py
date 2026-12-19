@@ -39,12 +39,56 @@ class EmbeddingServiceStub:
                 request_serializer=embedding__pb2.EmbeddingRequest.SerializeToString,
                 response_deserializer=embedding__pb2.EmbeddingResponse.FromString,
                 _registered_method=True)
+        self.ingestDocument = channel.unary_unary(
+                '/embedding.EmbeddingService/ingestDocument',
+                request_serializer=embedding__pb2.IngestDocumentRequest.SerializeToString,
+                response_deserializer=embedding__pb2.IngestDocumentResponse.FromString,
+                _registered_method=True)
+        self.searchMemories = channel.unary_unary(
+                '/embedding.EmbeddingService/searchMemories',
+                request_serializer=embedding__pb2.SearchMemoriesRequest.SerializeToString,
+                response_deserializer=embedding__pb2.SearchMemoriesResponse.FromString,
+                _registered_method=True)
+        self.getAgents = channel.unary_unary(
+                '/embedding.EmbeddingService/getAgents',
+                request_serializer=embedding__pb2.GetAgentsRequest.SerializeToString,
+                response_deserializer=embedding__pb2.GetAgentsResponse.FromString,
+                _registered_method=True)
+        self.storeMemory = channel.unary_unary(
+                '/embedding.EmbeddingService/storeMemory',
+                request_serializer=embedding__pb2.StoreMemoryRequest.SerializeToString,
+                response_deserializer=embedding__pb2.StoreMemoryResponse.FromString,
+                _registered_method=True)
 
 
 class EmbeddingServiceServicer:
     """Missing associated documentation comment in .proto file."""
 
     def generateEmbedding(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def ingestDocument(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def searchMemories(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def getAgents(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def storeMemory(self, request, context):
         """Missing associated documentation comment in .proto file."""
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
@@ -57,6 +101,26 @@ def add_EmbeddingServiceServicer_to_server(servicer, server):
                     servicer.generateEmbedding,
                     request_deserializer=embedding__pb2.EmbeddingRequest.FromString,
                     response_serializer=embedding__pb2.EmbeddingResponse.SerializeToString,
+            ),
+            'ingestDocument': grpc.unary_unary_rpc_method_handler(
+                    servicer.ingestDocument,
+                    request_deserializer=embedding__pb2.IngestDocumentRequest.FromString,
+                    response_serializer=embedding__pb2.IngestDocumentResponse.SerializeToString,
+            ),
+            'searchMemories': grpc.unary_unary_rpc_method_handler(
+                    servicer.searchMemories,
+                    request_deserializer=embedding__pb2.SearchMemoriesRequest.FromString,
+                    response_serializer=embedding__pb2.SearchMemoriesResponse.SerializeToString,
+            ),
+            'getAgents': grpc.unary_unary_rpc_method_handler(
+                    servicer.getAgents,
+                    request_deserializer=embedding__pb2.GetAgentsRequest.FromString,
+                    response_serializer=embedding__pb2.GetAgentsResponse.SerializeToString,
+            ),
+            'storeMemory': grpc.unary_unary_rpc_method_handler(
+                    servicer.storeMemory,
+                    request_deserializer=embedding__pb2.StoreMemoryRequest.FromString,
+                    response_serializer=embedding__pb2.StoreMemoryResponse.SerializeToString,
             ),
     }
     generic_handler = grpc.method_handlers_generic_handler(
@@ -86,6 +150,114 @@ class EmbeddingService:
             '/embedding.EmbeddingService/generateEmbedding',
             embedding__pb2.EmbeddingRequest.SerializeToString,
             embedding__pb2.EmbeddingResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def ingestDocument(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/embedding.EmbeddingService/ingestDocument',
+            embedding__pb2.IngestDocumentRequest.SerializeToString,
+            embedding__pb2.IngestDocumentResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def searchMemories(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/embedding.EmbeddingService/searchMemories',
+            embedding__pb2.SearchMemoriesRequest.SerializeToString,
+            embedding__pb2.SearchMemoriesResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def getAgents(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/embedding.EmbeddingService/getAgents',
+            embedding__pb2.GetAgentsRequest.SerializeToString,
+            embedding__pb2.GetAgentsResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def storeMemory(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/embedding.EmbeddingService/storeMemory',
+            embedding__pb2.StoreMemoryRequest.SerializeToString,
+            embedding__pb2.StoreMemoryResponse.FromString,
             options,
             channel_credentials,
             insecure,

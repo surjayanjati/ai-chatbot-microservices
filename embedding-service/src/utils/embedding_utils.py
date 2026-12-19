@@ -1,7 +1,7 @@
 import os
 from fastembed import SparseTextEmbedding, TextEmbedding
 from langchain_google_genai import GoogleGenerativeAIEmbeddings
-from src.config.storage_config import S3SettingsConfig
+from flexmantra_auth import StorageConfig as S3SettingsConfig
 
 
 class SparseVector:
@@ -19,7 +19,10 @@ class SparseVector:
     def init(self):
         try:
             self.embedding_model = SparseTextEmbedding(model_name="Qdrant/bm25")
-            settings = S3SettingsConfig().get_json("config/general-settings.json") or {}
+            import json
+            s3_cfg = S3SettingsConfig(os.getenv("S3_BUCKET_NAME", ""))
+            resp = s3_cfg.s3.get_object(Bucket=s3_cfg.bucket, Key="config/general-settings.json")
+            settings = json.loads(resp["Body"].read().decode("utf-8")) or {}
             dense_provider = settings.get("cloud-dense-embedding")
             gemini_key = os.getenv("GEMINI_API_KEY")
 

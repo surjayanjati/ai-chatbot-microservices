@@ -82,6 +82,20 @@ class AgentWebSocketController:
                 # merging the messages result ----------------/
                 # merging results & checking HITL pause ----------/
                 merged = self.agent_utils.merge_agent_results(results)
+                agent_key_map = {
+                    "meal_agent": "mealPlan",
+                    "workout_agent": "workoutPlan",
+                    "email_agent": "email",
+                }
+                merged["data"] = [
+                    (
+                        fc["data"]
+                        if isinstance(fc.get("data"), dict) and agent_key_map.get(name, name) in fc["data"]
+                        else {agent_key_map.get(name, name): fc["data"]}
+                    )
+                    for name, (_, fc) in zip(agent_names, results)
+                    if fc.get("data") is not None
+                ]
                 if merged.get("paused"):
                     print(f"Waiting for email approval on thread {resolved_thread_id}")
                     await websocket.send_json(

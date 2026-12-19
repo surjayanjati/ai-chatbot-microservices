@@ -3,6 +3,7 @@ import dotenv from "dotenv";
 import swaggerUi from "swagger-ui-express";
 import userRouter from "./src/routes/user_routes.js";
 import subscriptionRouter from "./src/routes/subscription_routes.js";
+import configRouter from "./src/routes/config_routes.js";
 import { swaggerSpec } from "./src/config/swagger_config.js";
 dotenv.config();
 
@@ -17,6 +18,7 @@ app.get("/health", (_req, res) => {
 });
 app.use('/api/v1/user', userRouter)
 app.use('/api/v1/subscription', subscriptionRouter)
+app.use('/api/v1/config', configRouter)
 export { app };
 
 async function startServer(

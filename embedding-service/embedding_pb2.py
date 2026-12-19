@@ -24,7 +24,7 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x0f\x65mbedding.proto\x12\tembedding\"!\n\x10\x45mbeddingRequest\x12\r\n\x05texts\x18\x01 \x03(\t\"2\n\x0fSparseEmbedding\x12\x0f\n\x07indices\x18\x01 \x03(\r\x12\x0e\n\x06values\x18\x02 \x03(\x02\" \n\x0e\x44\x65nseEmbedding\x12\x0e\n\x06values\x18\x01 \x03(\x02\"u\n\x11\x45mbeddingResponse\x12\x30\n\x0csparseVector\x18\x01 \x03(\x0b\x32\x1a.embedding.SparseEmbedding\x12.\n\x0b\x64\x65nseVector\x18\x02 \x03(\x0b\x32\x19.embedding.DenseEmbedding2b\n\x10\x45mbeddingService\x12N\n\x11generateEmbedding\x12\x1b.embedding.EmbeddingRequest\x1a\x1c.embedding.EmbeddingResponseb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x0f\x65mbedding.proto\x12\tembedding\"!\n\x10\x45mbeddingRequest\x12\r\n\x05texts\x18\x01 \x03(\t\"2\n\x0fSparseEmbedding\x12\x0f\n\x07indices\x18\x01 \x03(\r\x12\x0e\n\x06values\x18\x02 \x03(\x02\" \n\x0e\x44\x65nseEmbedding\x12\x0e\n\x06values\x18\x01 \x03(\x02\"u\n\x11\x45mbeddingResponse\x12\x30\n\x0csparseVector\x18\x01 \x03(\x0b\x32\x1a.embedding.SparseEmbedding\x12.\n\x0b\x64\x65nseVector\x18\x02 \x03(\x0b\x32\x19.embedding.DenseEmbedding\"d\n\x15IngestDocumentRequest\x12\x12\n\nfile_bytes\x18\x01 \x01(\x0c\x12\x10\n\x08\x66ilename\x18\x02 \x01(\t\x12\x0f\n\x07user_id\x18\x03 \x01(\t\x12\x14\n\x0c\x63ontent_type\x18\x04 \x01(\t\"Q\n\x16IngestDocumentResponse\x12\x0f\n\x07success\x18\x01 \x01(\x08\x12\x15\n\rchunks_stored\x18\x02 \x01(\x05\x12\x0f\n\x07message\x18\x03 \x01(\t\"F\n\x15SearchMemoriesRequest\x12\r\n\x05query\x18\x01 \x01(\t\x12\x0f\n\x07user_id\x18\x02 \x01(\t\x12\r\n\x05top_k\x18\x03 \x01(\x05\"*\n\x16SearchMemoriesResponse\x12\x10\n\x08memories\x18\x01 \x03(\t\"0\n\x10GetAgentsRequest\x12\r\n\x05query\x18\x01 \x01(\t\x12\r\n\x05top_k\x18\x02 \x01(\x05\"(\n\x11GetAgentsResponse\x12\x13\n\x0b\x61gent_names\x18\x01 \x03(\t\"F\n\x12StoreMemoryRequest\x12\x0c\n\x04text\x18\x01 \x01(\t\x12\x0f\n\x07user_id\x18\x02 \x01(\t\x12\x11\n\tthread_id\x18\x03 \x01(\t\"7\n\x13StoreMemoryResponse\x12\x0f\n\x07success\x18\x01 \x01(\x08\x12\x0f\n\x07message\x18\x02 \x01(\t2\xa6\x03\n\x10\x45mbeddingService\x12N\n\x11generateEmbedding\x12\x1b.embedding.EmbeddingRequest\x1a\x1c.embedding.EmbeddingResponse\x12U\n\x0eingestDocument\x12 .embedding.IngestDocumentRequest\x1a!.embedding.IngestDocumentResponse\x12U\n\x0esearchMemories\x12 .embedding.SearchMemoriesRequest\x1a!.embedding.SearchMemoriesResponse\x12\x46\n\tgetAgents\x12\x1b.embedding.GetAgentsRequest\x1a\x1c.embedding.GetAgentsResponse\x12L\n\x0bstoreMemory\x12\x1d.embedding.StoreMemoryRequest\x1a\x1e.embedding.StoreMemoryResponseb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -39,6 +39,22 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_DENSEEMBEDDING']._serialized_end=149
   _globals['_EMBEDDINGRESPONSE']._serialized_start=151
   _globals['_EMBEDDINGRESPONSE']._serialized_end=268
-  _globals['_EMBEDDINGSERVICE']._serialized_start=270
-  _globals['_EMBEDDINGSERVICE']._serialized_end=368
+  _globals['_INGESTDOCUMENTREQUEST']._serialized_start=270
+  _globals['_INGESTDOCUMENTREQUEST']._serialized_end=370
+  _globals['_INGESTDOCUMENTRESPONSE']._serialized_start=372
+  _globals['_INGESTDOCUMENTRESPONSE']._serialized_end=453
+  _globals['_SEARCHMEMORIESREQUEST']._serialized_start=455
+  _globals['_SEARCHMEMORIESREQUEST']._serialized_end=525
+  _globals['_SEARCHMEMORIESRESPONSE']._serialized_start=527
+  _globals['_SEARCHMEMORIESRESPONSE']._serialized_end=569
+  _globals['_GETAGENTSREQUEST']._serialized_start=571
+  _globals['_GETAGENTSREQUEST']._serialized_end=619
+  _globals['_GETAGENTSRESPONSE']._serialized_start=621
+  _globals['_GETAGENTSRESPONSE']._serialized_end=661
+  _globals['_STOREMEMORYREQUEST']._serialized_start=663
+  _globals['_STOREMEMORYREQUEST']._serialized_end=733
+  _globals['_STOREMEMORYRESPONSE']._serialized_start=735
+  _globals['_STOREMEMORYRESPONSE']._serialized_end=790
+  _globals['_EMBEDDINGSERVICE']._serialized_start=793
+  _globals['_EMBEDDINGSERVICE']._serialized_end=1215
 # @@protoc_insertion_point(module_scope)

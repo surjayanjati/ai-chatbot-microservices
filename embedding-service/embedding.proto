@@ -4,6 +4,10 @@ package embedding;
 
 service EmbeddingService{
     rpc generateEmbedding(EmbeddingRequest) returns (EmbeddingResponse);
+    rpc ingestDocument(IngestDocumentRequest) returns (IngestDocumentResponse);
+    rpc searchMemories(SearchMemoriesRequest) returns (SearchMemoriesResponse);
+    rpc getAgents(GetAgentsRequest) returns (GetAgentsResponse);
+    rpc storeMemory(StoreMemoryRequest) returns (StoreMemoryResponse);
 };
 
 
@@ -23,4 +27,47 @@ message DenseEmbedding {
 message EmbeddingResponse {
     repeated SparseEmbedding sparseVector = 1;
     repeated DenseEmbedding denseVector = 2;
+}
+
+message IngestDocumentRequest {
+    bytes file_bytes = 1;
+    string filename = 2;
+    string user_id = 3;
+    string content_type = 4;
+}
+
+message IngestDocumentResponse {
+    bool success = 1;
+    int32 chunks_stored = 2;
+    string message = 3;
+}
+
+message SearchMemoriesRequest {
+    string query = 1;
+    string user_id = 2;
+    int32 top_k = 3;
+}
+
+message SearchMemoriesResponse {
+    repeated string memories = 1;
+}
+
+message GetAgentsRequest {
+    string query = 1;
+    int32 top_k = 2;
+}
+
+message GetAgentsResponse {
+    repeated string agent_names = 1;
+}
+
+message StoreMemoryRequest {
+    string text = 1;
+    string user_id = 2;
+    string thread_id = 3;
+}
+
+message StoreMemoryResponse {
+    bool success = 1;
+    string message = 2;
 }

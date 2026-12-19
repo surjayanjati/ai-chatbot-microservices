@@ -13,18 +13,15 @@ class JsonUtils:
             return {}
         return json.loads(path.read_text(encoding="utf-8"))
 
-    def write_json(self, filename: str, data: dict) -> None:
-        self.json_dir.mkdir(parents=True, exist_ok=True)
-        path = self.json_dir / filename
-        path.write_text(json.dumps(data, indent=2), encoding="utf-8")
 
     async def load_from_s3_or_local(
         self,
         s3_key: str,
         local_filename: str,
-        storage_config: StorageClass,
+        storage_config: StorageClass | None,
     ) -> dict:
-        data = await storage_config.get_json(s3_key)
-        if data is not None:
-            return data
+        if storage_config is not None:
+            data = await storage_config.get_json(s3_key)
+            if data is not None:
+                return data
         return self.read_json(local_filename)

@@ -19,6 +19,4 @@ class PromptUtils:
         prompts = await self.get_all_prompts()
         return prompts.get(agent_name) or prompts.get("general", "")
 
-    async def update_prompts(self, prompts: dict[str, str]) -> str:
-        self.json_utils.write_json(PROMPT_LOCAL_FILE, prompts)
-        return await self.storage_config.put_json(PROMPT_S3_KEY, prompts)
+
