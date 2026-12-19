@@ -1,0 +1,124 @@
+---
+# agent service ---------------------------------------/
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agent-service
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+     app: agent-service
+  template:
+    metadata:
+      labels:
+        app: agent-service
+    spec:
+      containers:
+        - name: agent-service
+          image: flexmantra-agent-service:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          env:
+            - name: ENVIRONMENT
+              value: "k8s"
+          envFrom:
+            - secretRef:
+                name: env
+---
+apiVersion: v1
+kind: Service 
+metadata:
+  name: agent-service
+spec:
+  type: ClusterIP
+  selector:
+    app: agent-service
+  ports:
+    - port: 8000
+      targetPort: 8000
+
+--- 
+# embedding service ------------------------------------
+apiVersion: app/v1
+kind: Deployment
+metadata:
+  name: embedding-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: embedding-service
+  template:
+    metadata:
+      labels:
+        app: embedding-service
+    spec:
+      containers: 
+        - name: embedding-service
+          image: flexmantra-embedding-service:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            containerPort: 50051
+          env:
+            - name: ENVIRONMENT
+              value: "k8s"
+          envFrom:
+             secretRef:
+               name: env
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: embedding-service
+spec:
+  type: ClusterIP
+  selector:
+    app: embedding-service
+  ports:
+    - port: 50051
+      targetPort: 50051
+    
+---
+# user service ----------------------------------------/
+apiVersion: app/v1
+kind: Deployment
+metadata:
+  name: user-service
+spec:
+  selector:
+    matchLabels:
+      app: user-service
+  template:
+    metadata:
+      labels:
+        app: user-service
+    spec:
+      containers: 
+        - name: user-service
+          image: flexmantra-user-service:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            containerPort: 7000
+          env:
+            - name: ENVIRONMENT
+              value: "k8s"
+          envFrom:
+            - secretRef:
+               name: env
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: user-service
+spec:
+  type: ClusterIP
+  selector:
+    app: user-service
+  ports:
+    - port: 7000
+      targetPort: 7000
+
+---
+# mcp server --------------------------------------/

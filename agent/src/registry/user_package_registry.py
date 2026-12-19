@@ -6,7 +6,8 @@ from flexmantra_auth import (
     LeakyBucketLimiter,
     MongoConfig,
     MongoUserLookup,
-    QueueConfig,
+    QueueMap,
+    RabbitMQConfig,
     RedisManager,
     TokenManager,
 )
@@ -19,7 +20,7 @@ REFRESH_SECRET = os.getenv("JWT_REFRESH_SECRET", "")
 MONGO_URI = os.getenv("MONGO_URI", "")
 MONGO_DB_NAME = os.getenv("MONGO_DB_NAME") or None
 AWS_REGION = os.getenv("AWS_REGION", "ap-southeast-2")
-SQS_QUEUE_URL = os.getenv("SQS_QUEUE_URL", "")
+RABBITMQ_URL = os.getenv("RABBITMQ_URL", "")
 REDIS_URL = os.getenv("REDIS_URL", "")
 
 # JWT & Cookie Management ------------------------------------------------------
@@ -32,9 +33,10 @@ cookie_manager = CookieManager(
     same_site="lax",
 )
 
-# MongoDB & SQS Queue Configs --------------------------------------------------
+# MongoDB & RabbitMQ Configs ---------------------------------------------------
 mongo_config = MongoConfig(MONGO_URI, db_name=MONGO_DB_NAME) if MONGO_URI else None
-queue_config = QueueConfig(SQS_QUEUE_URL, region=AWS_REGION) if SQS_QUEUE_URL else None
+rabbitmq_config = RabbitMQConfig(RABBITMQ_URL) if RABBITMQ_URL else None
+queue_map = QueueMap()
 
 # Auth Middleware (with MongoDB user lookup) -----------------------------------
 auth_middleware = AuthMiddleware(

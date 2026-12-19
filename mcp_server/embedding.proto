@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package embedding;
+
+service EmbeddingService{
+    rpc generateEmbedding(EmbeddingRequest) returns (EmbeddingResponse);
+};
+
+
+message EmbeddingRequest{
+   repeated string texts=1;
+};
+
+message SparseEmbedding {
+    repeated uint32 indices = 1;
+    repeated float values = 2;
+}
+
+message DenseEmbedding {
+    repeated float values = 1;
+}
+
+message EmbeddingResponse {
+    repeated SparseEmbedding sparseVector = 1;
+    repeated DenseEmbedding denseVector = 2;
+}

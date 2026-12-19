@@ -6,7 +6,12 @@ import embedding_pb2_grpc
 
 class EmbeddingService:
     def __init__(self, grpc_url: str | None = None):
-        self.grpc_url = grpc_url or os.getenv("EMBEDDING_GRPC_URL", "127.0.0.1:50051")
+        default_grpc = (
+            "127.0.0.1:50051"
+            if os.getenv("ENVIRONMENT", "local") == "local"
+            else "embedding-service:50051"
+        )
+        self.grpc_url = grpc_url or os.getenv("EMBEDDING_GRPC_URL", default_grpc)
         self.channel = grpc.aio.insecure_channel(self.grpc_url)
         self.stub = embedding_pb2_grpc.EmbeddingServiceStub(self.channel)
 

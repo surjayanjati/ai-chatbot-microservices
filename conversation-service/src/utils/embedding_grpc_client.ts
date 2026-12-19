@@ -18,7 +18,12 @@ const EmbeddingServiceClient = protoDescriptor.embedding.EmbeddingService;
 export class EmbeddingGrpcClient {
     private client: any;
 
-    constructor(grpcUrl: string = process.env.EMBEDDING_GRPC_URL || "127.0.0.1:50051") {
+    constructor(
+        grpcUrl: string = process.env.EMBEDDING_GRPC_URL ||
+            ((process.env.ENVIRONMENT || "local") === "local"
+                ? "127.0.0.1:50051"
+                : "embedding-service:50051"),
+    ) {
         this.client = new EmbeddingServiceClient(
             grpcUrl,
             grpc.credentials.createInsecure(),

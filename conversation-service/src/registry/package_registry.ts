@@ -3,6 +3,8 @@ import {
     AuthMiddleware,
     CookieManager,
     MongoUserLookup,
+    QueueMap,
+    RabbitMQConfig,
     StorageConfig,
     StoragePathMapper,
     TokenManager,
@@ -18,6 +20,10 @@ const s3Bucket = process.env.S3_BUCKET_NAME || "";
 const awsAccessKeyId = process.env.AWS_ACCESS_KEY_ID;
 const awsSecretAccessKey = process.env.AWS_SECRET_ACCESS_KEY;
 
+const rabbitmqUrl = process.env.RABBITMQ_URL || "";
+
+export const rabbitmqConfig = rabbitmqUrl ? new RabbitMQConfig(rabbitmqUrl) : null;
+export const queueMap = new QueueMap();
 export const storageConfig = s3Bucket
     ? new StorageConfig(s3Bucket, awsRegion, awsAccessKeyId, awsSecretAccessKey)
     : null;

@@ -1,7 +1,7 @@
 import asyncio
 from datetime import datetime, timezone
 from typing import Literal
-from flexmantra_auth import QueueConfig
+from flexmantra_auth import QueueMap, RabbitMQConfig
 from src.interface.queue_interface import QueueMessagePayload
 from src.utils.general_utils import GeneralUtils
 from src.utils.user_conversation_utils import UserConversationUtils
@@ -12,11 +12,13 @@ class ConversationService:
         self,
         user_conversation_utils: UserConversationUtils,
         general_utils: GeneralUtils,
-        queue_config: QueueConfig,
+        rabbitmq_config: RabbitMQConfig | None,
+        queue_map: QueueMap,
     ):
         self.user_conversation_utils = user_conversation_utils
         self.generate_utils = general_utils
-        self.queue_config = queue_config
+        self.rabbitmq_config = rabbitmq_config
+        self.queue_map = queue_map
 
     def generate_thread_id(self, thread_id: str | None) -> str:
         return thread_id if thread_id else self.generate_utils.generateUniqueId()
@@ -45,7 +47,14 @@ class ConversationService:
             )
 
     async def push_to_queue(self, payload: QueueMessagePayload) -> dict:
-        return await self.queue_config.send_message(payload)
+        if self.rabbitmq_config:
+            cfg = self.queue_map.get_config("chat")
+            await self.rabbitmq_config.publish(
+                exchange=cfg.exchange,
+                routing_key=cfg.routing_key,
+                payload=dict(payload),
+                exchange_type=cfg.exchange_type,
+            )
 
     def build_queue_payload(
         self,

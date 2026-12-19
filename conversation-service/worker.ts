@@ -1,45 +1,47 @@
 import dotenv from "dotenv";
+import { QueuePayloadUtils } from "@flexmantra/auth";
 import { mongo_config } from "./src/config/mongo_config.js";
+import { queueMap, rabbitmqConfig } from "./src/registry/package_registry.js";
 import { conversation_service } from "./src/services/conversation_service.js";
-import { queue_service } from "./src/services/queue_service.js";
 
 dotenv.config();
 
-let isRunning = true;
-
-async function handleQueueMessage(body: string): Promise<void> {
-    await conversation_service.handleQueueMessage(body);
-}
-
-async function listenToQueue() {
-    while (isRunning) {
-        try {
-            await queue_service.receiveAndProcess(handleQueueMessage);
-        } catch (error: any) {
-            console.error("SQS worker error:", error.message);
-            await new Promise((r) => setTimeout(r, 3000));
-        }
-    }
-}
-
-const shutdown = (signal: string) => {
+const shutdown = async (signal: string) => {
     console.log(`\n${signal} received. Stopping worker...`);
-    isRunning = false;
+    await rabbitmqConfig?.close();
+    await mongo_config.close();
+    process.exit(0);
 };
 
 async function startWorker() {
     try {
         await mongo_config.init();
-        console.log("Conversation worker started. Listening to SQS...");
-        process.on("SIGINT", () => shutdown("SIGINT"));
-        process.on("SIGTERM", () => shutdown("SIGTERM"));
-        await listenToQueue();
+        if (!rabbitmqConfig) {
+            throw new Error("RABBITMQ_URL is not configured");
+        }
+        const chatCfg = queueMap.getConfig("chat");
+        await rabbitmqConfig.setupExchangeAndQueue(
+            chatCfg.exchange,
+            chatCfg.queueName,
+            chatCfg.bindingKey,
+            chatCfg.exchangeType,
+        );
+        console.log(
+            `Conversation worker started. Listening to RabbitMQ (${chatCfg.queueName} <- ${chatCfg.bindingKey})...`,
+        );
+        process.on("SIGINT", () => void shutdown("SIGINT"));
+        process.on("SIGTERM", () => void shutdown("SIGTERM"));
+
+        await rabbitmqConfig.consume(chatCfg.queueName, async (rawPayload) => {
+            const envelope = QueuePayloadUtils.extract(rawPayload);
+            await conversation_service.handleQueueMessage(
+                JSON.stringify(envelope.data),
+            );
+        });
     } catch (error: any) {
         console.error(`Worker startup error: ${error.message}`);
-    } finally {
         await mongo_config.close();
-        console.log("Conversation worker stopped completely.");
-        process.exit(0);
+        process.exit(1);
     }
 }
 

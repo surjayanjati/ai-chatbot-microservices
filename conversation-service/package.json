@@ -15,7 +15,7 @@
   "description": "",
   "dependencies": {
     "@aws-sdk/client-sqs": "^3.1191.0",
-    "@flexmantra/auth": "https://github.com/surjayanjati/packages/releases/download/v1.0.12/flexmantra-auth-1.0.12.tgz",
+    "@flexmantra/auth": "https://github.com/surjayanjati/packages/releases/download/v1.0.14/flexmantra-auth-1.0.14.tgz",
     "@grpc/grpc-js": "^1.14.7",
     "@grpc/proto-loader": "^0.8.1",
     "@types/multer": "^2.3.0",

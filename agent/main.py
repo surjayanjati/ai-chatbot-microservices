@@ -2,7 +2,7 @@ from beanie import init_beanie
 from pymongo import AsyncMongoClient
 from src.registry.agent_registry import agent_websocket_controller
 import asyncio
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI
 import os
 from dotenv import load_dotenv
 from mcp import ClientSession
@@ -78,11 +78,8 @@ async def lifespan(app: FastAPI):
         yield
     finally:
         await stack.aclose()
-        await memory_saver.close();
-        await mongo_config.close();
+        await memory_saver.close()
         get_client().flush()
-        await embedding_utils.close()
-        await redis_config.close()
     print("after server done")
 
 app = FastAPI(
